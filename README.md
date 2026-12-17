@@ -27,7 +27,7 @@ Yes, you can. Although due to the small scale of the project, it will not be mai
 The installation process is really simple, all you need to do is:
 
 ```
-pip install WordOrderAnalyzer@git+https://github.com/FaishalDanni-24/WordOrderAnalyzer
+pip install WordOrderAnalyzer
 ```
 
 After installing, feel free to test it with the code below:
