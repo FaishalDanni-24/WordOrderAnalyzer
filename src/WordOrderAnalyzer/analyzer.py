@@ -5,12 +5,11 @@ import re
 class WOA():
     """
     # WORD ORDER ANALYZER (WOA)
-    Analyze a string of text while preserving the exact order of each word
+    Analyze a string of text while preserving the exact order of each word.
     WordOrderAnalyzer(tokenPattern) | default = ('\\w+')
 
     ## Attributes:
         - tokenPattern | regex for capturing token
-        - uniqueToken | sorted list containing unique token from the regex
         - index2Token | dict containing the string of index for fast access token
         - token2Index | dict containing the string of token for fast access index
         - AdjacencyMatrix | 2D array for containing the relation matrix
@@ -22,6 +21,7 @@ class WOA():
 
     # Initialize the object
     def __init__(self, tokenPattern=r'\w+', reverse=False):
+        self.isFitted = False
         self.tokenPattern = tokenPattern
         self.reverse = reverse
 
@@ -67,23 +67,35 @@ class WOA():
 
         return adjMat
 
-    def fit(self, text, reverse=False):
+    def _isFit(self):
+        if self.isFitted is True:
+            return 
+        else:
+            return False
+
+    def fit(self, text, log=False):
         # Fit to the data
         lowerText = self._lowercase(text)
         tokenizedTextList = self._splitText(lowerText)
-        self.uniqueToken = self._getUniqueToken(tokenizedTextList)
-        self.index2Token = self._getIndex2Token(self.uniqueToken)
-        self.token2Index = self._getToken2Index(self.uniqueToken)
+        uniqueToken = self._getUniqueToken(tokenizedTextList)
+        self.index2Token = self._getIndex2Token(uniqueToken)
+        self.token2Index = self._getToken2Index(uniqueToken)
         self.adjacencyMatrix = self._getAdjacencyMatrix(
-            self.uniqueToken, tokenizedTextList, reverse)
+            uniqueToken, tokenizedTextList)
+        self.isFitted = True
 
-        print("="*50, "Statistics", "="*50)
-        print(f"Total token trained on: {len(tokenizedTextList)}")
-        print(f"Total unique token: {len(self.uniqueToken)}")
+        if log is True:
+            print("="*20, "Statistics", "="*20)
+            print(f"Total token trained on: {len(tokenizedTextList)}")
+            print(f"Total unique token: {len(uniqueToken)}")
 
         return self
 
     def sample(self, startToken, maxToken, randomSeed=None, combine=" "):
+        # Check whether the analyzer instance has been fitted or not
+        if self._isFit() is False:
+            return None
+
         # Random or not?
         random.seed(randomSeed)
         # Create the first token

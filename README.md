@@ -27,7 +27,7 @@ Yes, you can. Although due to the small scale of the project, it will not be mai
 The installation process is really simple, all you need to do is:
 
 ```
-pip install WordOrderAnalyzer
+pip install WordOrderAnalyzer@git+https://github.com/FaishalDanni-24/WordOrderAnalyzer
 ```
 
 After installing, feel free to test it with the code below:
@@ -40,7 +40,6 @@ woa = WOA().fit(example_text)
 
 print("="*50, "WOA Test", "="*50)
 print(f"Original Text: {example_text}")
-print(f"Unique Token: {woa.uniqueToken}")
 print(f"Index to Token: {woa.index2Token}")
 print(f"Token to Index: {woa.token2Index}")
 print(f"Adjacency Matrix: {woa.adjacencyMatrix}")
