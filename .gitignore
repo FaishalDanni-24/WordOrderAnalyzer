@@ -1,2 +1,4 @@
+.pypirc
 .vscode
 __pycache__
+dist
