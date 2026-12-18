@@ -1,4 +1,5 @@
 .pypirc
+.venv
 .vscode
 __pycache__
 dist
