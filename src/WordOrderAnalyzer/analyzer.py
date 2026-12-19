@@ -73,7 +73,7 @@ class WOA():
         else:
             return False
 
-    def _getValidIndexToken(self, newTokenIndex):
+    def _getValidTokenIndex(self, newTokenIndex):
         validTokenIndex = []  # Empty the index array for the next one
         for i in range(len(self.adjacencyMatrix[newTokenIndex])):
             if self.adjacencyMatrix[newTokenIndex][i] > 0:
@@ -118,7 +118,7 @@ class WOA():
             generated_sample[maxToken-1] = newToken
             stringIndex = maxToken - 2
             while stringIndex > -1:
-                validTokenIndex = self._getValidIndexToken(newTokenIndex)
+                validTokenIndex = self._getValidTokenIndex(newTokenIndex)
 
                 # Select the next word
                 if len(validTokenIndex) > 0:
@@ -135,7 +135,7 @@ class WOA():
             generated_sample[0] = newToken
             stringIndex = 1
             while stringIndex < maxToken:
-                validTokenIndex = self._getValidIndexToken(newTokenIndex)
+                validTokenIndex = self._getValidTokenIndex(newTokenIndex)
 
                 # Select the next word
                 if len(validTokenIndex) > 0:
