@@ -53,14 +53,14 @@ from WordOrderAnalyzer import WOA
 
 example_text = "Is she great? She is great."
 
-woa = WOA(tokenPattern=r'\w+', reverse=False).fit(example_text)
+woa = WOA(tokenPattern=r'\w+', reverse=False).fit(text=example_text, log=True)
 
-print("="*50, "WOA Test", "="*50)
+print("="*50, "WOA Results", "="*50)
 print(f"Original Text: {example_text}")
 print(f"Index to Token: {woa.index2Token}")
 print(f"Token to Index: {woa.token2Index}")
 print(f"Adjacency Matrix: {woa.adjacencyMatrix}")
-print(f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, reverse=False, combine=" ")}')
+print(f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, combine=" ", weighted=False)}')
 ```
 
 ## Developer Details
