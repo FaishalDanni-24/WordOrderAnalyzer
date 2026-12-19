@@ -4,6 +4,7 @@ from WordOrderAnalyzer import WOA
 text_to_test = "Is she great? She is great."
 reversed_text_to_test = ".taerg si ehS ?taerg ehs si"
 
+
 class TestAnalyzer(unittest.TestCase):
     def test_fit_working(self):
         analyzer = WOA().fit(text_to_test)
@@ -59,6 +60,7 @@ class TestAnalyzer(unittest.TestCase):
         # Print sample for manual evaluation
         print("="*20, "WOA Test Sample (Reversed)", "="*20)
         print(f'Sample Generated: {sample_output}')
+
 
 if __name__ == '__main__':
     unittest.main()
