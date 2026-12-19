@@ -6,7 +6,11 @@ class WOA():
     """
     # WORD ORDER ANALYZER (WOA)
     Analyze a string of text while preserving the exact order of each word.
-    WordOrderAnalyzer(tokenPattern, reverse) | default = ('\\w+', False)
+    WordOrderAnalyzer(tokenPattern, reverse)
+
+    Default:
+        - tokenPattern='\\w+'
+        - reverse=False
 
     ## Attributes:
         - tokenPattern | regex for capturing token
@@ -15,8 +19,14 @@ class WOA():
         - AdjacencyMatrix | 2D array for containing the relation matrix
 
     ## Methods:
-        - fit(text) | Fit the analyzer to the string data
-        - sample(startToken, maxToken, randomSeed) | Generate random sentence | default = (randomSeed = None)
+        - fit(text, log) | Fit the analyzer to the string data
+            Default:
+                - log=False
+        - sample(startToken, maxToken, randomSeed, combine, weighted) | Generate random sentence 
+            Default:
+                - randomSeed=None
+                - combine=" "
+                - weighted=False
     """
 
     # Initialize the object

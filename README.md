@@ -1,14 +1,16 @@
 # WordOrderAnalyzer
 
+## Description
+
 **WordOrderAnalyzer** (Shortened to **WOA**) is a package containing a python script that allows user to analyze the word ordering in a text data.
 
 This package is developed using only the built-in python library. So there are no external dependencies to get this program working.
 
-## Relevant QA:
+## Relevant QA
 
 ### How it works?
 
-When you feed a text data **(currently only supported a string data type)**. When instantiated **WOA** will first set the `tokenPattern` and `reverse` parameter based ont he argument (it's modifiable and has default too). 
+When you feed a text data **(specifically a `str` data type)**. When instantiated, **WOA** will first set the `tokenPattern` and `reverse` parameter based ont he argument (it's modifiable and has default too). 
 
 Then it create three data collections (`uniqueToken`, `index2Token`, `token2Index`). `uniqueToken` contain sorted list of all the token from the sring. It is temporarily created for `index2Token` and `token2Index` creation.
 
@@ -29,15 +31,15 @@ As example: `tokenPattern = r"\w"` and `reverse=True` for a char level with a re
 
 Based on my personal testing of various text, i can't determine the exact value. But in general:
 
-If the token on the string is less than or around 20000 with the `uniqueToken` count also less than or around 2000, then it will take a less than 1 second to both fit and sample.
+When the token on the string is less than or around 20000 with the `uniqueToken` count also less than or around 2000, then it will take a less than 1 secon* to both fit and sample.
 
-Note sampling can take longer than fitting, if the `maxToken` is almost the size of `uniqueToken`.
+Note: sampling can take longer than fitting, if the `maxToken` is almost or larger than the size of `uniqueToken`.
 
-TL;DR: it's really fast.
+TL;DR: In general, it's really fast.
 
 ### Can i contribute?
 
-Yes, you can. Although due to the small scale of the project, it will not be maintained actively. But, feel free to create an issue on my repository page if you've found bugs or improvements that i can fix or implement!
+Yes, you absolutely can. Although due to the small scale of the project, it will not be maintained actively by me. But, feel free to create an issue on my repository page if you've found bugs or improvements that i can fix or implement!
 
 ## Installation
 
