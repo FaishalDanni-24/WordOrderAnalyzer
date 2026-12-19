@@ -6,7 +6,7 @@ class WOA():
     """
     # WORD ORDER ANALYZER (WOA)
     Analyze a string of text while preserving the exact order of each word.
-    WordOrderAnalyzer(tokenPattern) | default = ('\\w+')
+    WordOrderAnalyzer(tokenPattern, reverse) | default = ('\\w+', False)
 
     ## Attributes:
         - tokenPattern | regex for capturing token
@@ -69,9 +69,19 @@ class WOA():
 
     def _isFit(self):
         if self.isFitted is True:
-            return 
+            return
         else:
             return False
+
+    def _getValidIndexToken(self, newTokenIndex):
+        validTokenIndex = []  # Empty the index array for the next one
+        for i in range(len(self.adjacencyMatrix[newTokenIndex])):
+            if self.adjacencyMatrix[newTokenIndex][i] > 0:
+                validTokenIndex.append(i)
+            else:
+                continue
+
+        return validTokenIndex
 
     def fit(self, text, log=False):
         # Fit to the data
@@ -107,14 +117,8 @@ class WOA():
         if self.reverse:
             generated_sample[maxToken-1] = newToken
             stringIndex = maxToken - 2
-            validTokenIndex = []
             while stringIndex > -1:
-                validTokenIndex = []  # Empty the index array for the next one
-                for i in range(len(self.adjacencyMatrix[newTokenIndex])):
-                    if self.adjacencyMatrix[newTokenIndex][i] > 0:
-                        validTokenIndex.append(i)
-                    else:
-                        continue
+                validTokenIndex = self._getValidIndexToken(newTokenIndex)
 
                 # Select the next word
                 if len(validTokenIndex) > 0:
@@ -130,14 +134,8 @@ class WOA():
         else:
             generated_sample[0] = newToken
             stringIndex = 1
-            validTokenIndex = []
-            while stringIndex < maxToken - 1:
-                validTokenIndex = []  # Empty the index array for the next one
-                for i in range(len(self.adjacencyMatrix[newTokenIndex])):
-                    if self.adjacencyMatrix[newTokenIndex][i] > 0:
-                        validTokenIndex.append(i)
-                    else:
-                        continue
+            while stringIndex < maxToken:
+                validTokenIndex = self._getValidIndexToken(newTokenIndex)
 
                 # Select the next word
                 if len(validTokenIndex) > 0:
