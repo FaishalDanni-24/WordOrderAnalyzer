@@ -8,9 +8,16 @@ This package is developed using only the built-in python library. So there are n
 
 ### How it works?
 
-When you feed a text data **(currently only supported a string data type)**. **WOA** will first create three data collections (uniqueToken, index2Token, token2Index). 
+When you feed a text data **(currently only supported a string data type)**. When instantiated **WOA** will first set the `tokenPattern` and `reverse` parameter based ont he argument (it's modifiable and has default too). 
 
-After that, it will use these collections to analyze each token and it's next token based on the rule you gave (You can keep the original or modify it accordingly using regex) on the whole text. Creating a 2D `n x n` adjacency Matrix for each word order connections (Note: `n` refers to the amount of token in the data).
+Then it create three data collections (`uniqueToken`, `index2Token`, `token2Index`). `uniqueToken` contain sorted list of all the token from the sring. It is temporarily created for `index2Token` and `token2Index` creation.
+
+After that, it will use these collections to analyze each token and it's next token based on the rule you gave on the whole text. Creating a 2D `n x n` `adjacencyMatrix` for each word order connections (Note: `n` refers to the amount of token in the data).
+
+The sampling works by using the `startToken` you've given (Note: It must be a valid token, i.e. exists in the index2Token or token2Index) to find the next possible token. Then this process is repeated until:
+
+1. No valid token found for the next one.
+2. The limit `maxToken` parameter has been reached by the sampling.
 
 ### Does it only work on English Words?
 
@@ -18,9 +25,19 @@ Nope, although outside of the scope. You can adjust both the tokenPattern and re
 
 As example: `tokenPattern = r"\w"` and `reverse=True` for a char level with a reverse order analysis.
 
+## How long does it ran?
+
+Based on my personal testing of various text, i can't determine the exact value. But in general:
+
+If the token on the string is less than or around 20000 with the `uniqueToken` count also less than or around 2000, then it will take a less than 1 second to both fit and sample.
+
+Note sampling can take longer than fitting, if the `maxToken` is almost the size of `uniqueToken`.
+
+TL;DR it's really fast.
+
 ### Can i contribute?
 
-Yes, you can. Although due to the small scale of the project, it will not be maintained actively. But, feel free to create an issue if you've found bugs or improvements i can fix or implement!
+Yes, you can. Although due to the small scale of the project, it will not be maintained actively. But, feel free to create an issue on my repository page if you've found bugs or improvements that i can fix or implement!
 
 ## Installation
 
@@ -36,7 +53,7 @@ from WordOrderAnalyzer import WOA
 
 example_text = "Is she great? She is great."
 
-woa = WOA().fit(example_text)
+woa = WOA(tokenPattern=r'\w+', reverse=False).fit(example_text)
 
 print("="*50, "WOA Test", "="*50)
 print(f"Original Text: {example_text}")
