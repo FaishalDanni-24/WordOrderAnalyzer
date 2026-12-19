@@ -30,12 +30,12 @@ class WOA():
         return text.lower()
 
     def _splitText(self, text):
-        tokenizedTextList = re.findall(self.tokenPattern, text)
+        tokenizedTextList = re.findall(pattern=self.tokenPattern, string=text)
         return tokenizedTextList
 
     def _getUniqueToken(self, tokenizedTextList):
         uT = list(set(tokenizedTextList))
-        uT.sort()
+        uT.sort(reverse=False)
         return uT
 
     def _getIndex2Token(self, uniqueToken):
@@ -73,25 +73,45 @@ class WOA():
         else:
             return False
 
-    def _getValidTokenIndex(self, newTokenIndex):
+    def _getValidTokenIndex(self, currTokenIndex):
         validTokenIndex = []  # Empty the index array for the next one
-        for i in range(len(self.adjacencyMatrix[newTokenIndex])):
-            if self.adjacencyMatrix[newTokenIndex][i] > 0:
+        for i in range(len(self.adjacencyMatrix[currTokenIndex])):
+            if self.adjacencyMatrix[currTokenIndex][i] > 0:
                 validTokenIndex.append(i)
             else:
                 continue
 
         return validTokenIndex
 
+    def _getTokenWeight(self, currTokenIndex, validTokenIndex):
+        tokenWeight = [self.adjacencyMatrix[currTokenIndex][_]
+                       for _ in validTokenIndex]
+
+        return tokenWeight
+
+    def _selectNewToken(self, currTokenIndex, validTokenIndex, weighted):
+        if weighted is True:
+            tokenWeight = self._getTokenWeight(
+                currTokenIndex=currTokenIndex, validTokenIndex=validTokenIndex)
+            currTokenIndex = random.choices(
+                population=validTokenIndex, weights=tokenWeight, k=len(validTokenIndex))
+            currTokenIndex = currTokenIndex[0]
+            newToken = self.index2Token[str(currTokenIndex)]
+        else:
+            currTokenIndex = random.choice(seq=validTokenIndex)
+            newToken = self.index2Token[str(currTokenIndex)]
+
+        return currTokenIndex, newToken
+
     def fit(self, text, log=False):
         # Fit to the data
-        lowerText = self._lowercase(text)
-        tokenizedTextList = self._splitText(lowerText)
-        uniqueToken = self._getUniqueToken(tokenizedTextList)
-        self.index2Token = self._getIndex2Token(uniqueToken)
-        self.token2Index = self._getToken2Index(uniqueToken)
+        lowerText = self._lowercase(text=text)
+        tokenizedTextList = self._splitText(text=lowerText)
+        uniqueToken = self._getUniqueToken(tokenizedTextList=tokenizedTextList)
+        self.index2Token = self._getIndex2Token(uniqueToken=uniqueToken)
+        self.token2Index = self._getToken2Index(uniqueToken=uniqueToken)
         self.adjacencyMatrix = self._getAdjacencyMatrix(
-            uniqueToken, tokenizedTextList)
+            uniqueToken=uniqueToken, tokenizedTextList=tokenizedTextList)
         self.isFitted = True
 
         if log is True:
@@ -101,52 +121,56 @@ class WOA():
 
         return self
 
-    def sample(self, startToken, maxToken, randomSeed=None, combine=" "):
+    def sample(self, startToken, maxToken, randomSeed=None, combine=" ", weighted=False):
         # Check whether the analyzer instance has been fitted or not
         if self._isFit() is False:
             return None
 
         # Random or not?
-        random.seed(randomSeed)
+        random.seed(a=randomSeed)
         # Create the first token
-        newToken = startToken.lower()
-        newTokenIndex = self.token2Index[newToken]
-        generated_sample = ["" for _ in range(maxToken)]
+        currToken = startToken.lower()
+        currTokenIndex = self.token2Index[currToken]
+        generatedSample = ["" for _ in range(maxToken)]
 
         # Find the new token
         if self.reverse:
-            generated_sample[maxToken-1] = newToken
+            generatedSample[maxToken-1] = currToken
             stringIndex = maxToken - 2
             while stringIndex > -1:
-                validTokenIndex = self._getValidTokenIndex(newTokenIndex)
+                validTokenIndex = self._getValidTokenIndex(
+                    currTokenIndex=currTokenIndex)
 
-                # Select the next word
+                # Write the new token
                 if len(validTokenIndex) > 0:
-                    newTokenIndex = random.choice(validTokenIndex)
-                    newToken = self.index2Token[str(newTokenIndex)]
+                    currTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
+                                                                    validTokenIndex=validTokenIndex, weighted=weighted)
                     # Add new one
-                    generated_sample[stringIndex] = newToken
+                    generatedSample[stringIndex] = newToken
 
-                    # Update the index to the generated string
+                    # Update the index to the generated string and current sampled token
                     stringIndex -= 1
+                    currToken = newToken
                 else:
                     break
         else:
-            generated_sample[0] = newToken
+            generatedSample[0] = currToken
             stringIndex = 1
             while stringIndex < maxToken:
-                validTokenIndex = self._getValidTokenIndex(newTokenIndex)
+                validTokenIndex = self._getValidTokenIndex(
+                    currTokenIndex=currTokenIndex)
 
-                # Select the next word
+                # Write the new token
                 if len(validTokenIndex) > 0:
-                    newTokenIndex = random.choice(validTokenIndex)
-                    newToken = self.index2Token[str(newTokenIndex)]
+                    currTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
+                                                                    validTokenIndex=validTokenIndex, weighted=weighted)
                     # Add new one
-                    generated_sample[stringIndex] = newToken
+                    generatedSample[stringIndex] = newToken
 
-                    # Update the index to the generated string
+                    # Update the index to the generated string and current sampled token
                     stringIndex += 1
+                    currToken = newToken
                 else:
                     break
 
-        return combine.join(generated_sample)
+        return combine.join(generatedSample)

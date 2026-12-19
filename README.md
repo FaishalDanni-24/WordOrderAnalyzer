@@ -14,7 +14,7 @@ Then it create three data collections (`uniqueToken`, `index2Token`, `token2Inde
 
 After that, it will use these collections to analyze each token and it's next token based on the rule you gave on the whole text. Creating a 2D `n x n` `adjacencyMatrix` for each word order connections (Note: `n` refers to the amount of token in the data).
 
-The sampling works by using the `startToken` you've given (Note: It must be a valid token, i.e. exists in the index2Token or token2Index) to find the next possible token. Then this process is repeated until:
+The sampling works by using the `startToken` you've given (Note: It must be a valid token, i.e. exists in the index2Token or token2Index) to find the next possible token. There's also the parameter `weighted`, which if set to `True`, it will use the actual weight found on the `adjacencyMatrix` to get a more accurate distribution from the training data. All of this process is then repeated until one of this condition is triggered:
 
 1. No valid token found for the next one.
 2. The limit `maxToken` parameter has been reached by the sampling.
@@ -33,7 +33,7 @@ If the token on the string is less than or around 20000 with the `uniqueToken` c
 
 Note sampling can take longer than fitting, if the `maxToken` is almost the size of `uniqueToken`.
 
-TL;DR it's really fast.
+TL;DR: it's really fast.
 
 ### Can i contribute?
 
