@@ -11,7 +11,9 @@ reversed_weighted_text_to_test = ".doog si siht taht em llet t'nod esaelP ?thgir
 class TestAnalyzer(unittest.TestCase):
     def test_fit_working(self):
         analyzer = WOA().fit(text=text_to_test)
-        self.assertEqual(first=analyzer.isFitted, second=True)
+        self.assertEqual(first=analyzer.getTokenPattern(), second=r'\w+')
+        self.assertEqual(first=analyzer.isReversed(), second=False)
+        self.assertEqual(first=analyzer.isFit(), second=True)
         self.assertEqual(first=analyzer.index2Token, second={
                          '0': 'great', '1': 'is', '2': 'she'})
         self.assertEqual(first=analyzer.token2Index, second={
@@ -46,17 +48,15 @@ class TestAnalyzer(unittest.TestCase):
             startToken="is", maxToken=20, weighted=True)
         self.assertIsNotNone(obj=sample_output)
 
-        # Print fit and sample for manual evaluation
-        print("="*20, "WOA Test Fit & Sample (Weighted)", "="*20)
-        print(f"Original Text: {text_to_test}")
-        print(f"Index to Token: {analyzer.index2Token}")
-        print(f"Token to Index: {analyzer.token2Index}")
-        print(f"Adjacency Matrix: {analyzer.adjacencyMatrix}")
+        # Print sample for manual evaluation
+        print("="*20, "WOA Test Sample (Weighted)", "="*20)
         print(f'Sample Generated: {sample_output}')
 
     def test_reverse_fit_working(self):
         analyzer = WOA(reverse=True).fit(text=reversed_text_to_test)
-        self.assertEqual(first=analyzer.isFitted, second=True)
+        self.assertEqual(first=analyzer.getTokenPattern(), second='\w+')
+        self.assertEqual(first=analyzer.isReversed(), second=True)
+        self.assertEqual(first=analyzer.isFit(), second=True)
         self.assertEqual(first=analyzer.index2Token, second={
             '0': 'ehs', '1': 'si', '2': 'taerg'})
         self.assertEqual(first=analyzer.token2Index, second={
@@ -87,12 +87,27 @@ class TestAnalyzer(unittest.TestCase):
         self.assertIsNotNone(obj=sample_output)
 
         # Print fit and sample for manual evaluation
-        print("="*20, "WOA Test Fit & Sample (Reversed & Weighted)", "="*20)
-        print(f"Original Text: {text_to_test}")
-        print(f"Index to Token: {analyzer.index2Token}")
-        print(f"Token to Index: {analyzer.token2Index}")
-        print(f"Adjacency Matrix: {analyzer.adjacencyMatrix}")
+        print("="*20, "WOA Test Sample (Reversed & Weighted)", "="*20)
         print(f'Sample Generated: {sample_output}')
+
+    def test_example_code(self):
+        from WordOrderAnalyzer import WOA
+
+        example_text = "Is she great? She is great."
+
+        woa = WOA(tokenPattern=r'\w+',
+                    reverse=False).fit(text=example_text, log=True)
+
+        print("="*50, "WOA Results", "="*50)
+        print(f"Original Text: {example_text}")
+        print(f"Token Pattern: {woa.getTokenPattern()}")
+        print(f"Token Pattern: {woa.isReversed()}")
+        print(f"Token Pattern: {woa.isFit()}")
+        print(f"Index to Token: {woa.index2Token}")
+        print(f"Token to Index: {woa.token2Index}")
+        print(f"Adjacency Matrix: {woa.adjacencyMatrix}")
+        print(
+            f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, combine=" ", weighted=False)}')
 
 
 if __name__ == '__main__':
