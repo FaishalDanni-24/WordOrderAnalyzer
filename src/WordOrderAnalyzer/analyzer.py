@@ -13,12 +13,14 @@ class WOA():
         - reverse=False
 
     ## Attributes:
-        - tokenPattern | regex for capturing token
         - index2Token | dict containing the string of index for fast access token
         - token2Index | dict containing the string of token for fast access index
         - AdjacencyMatrix | 2D array for containing the relation matrix
 
     ## Methods:
+        - getTokenPattern() | Return the value of the instantiated token pattern
+        - isReversed() | Return the value of the instantiated reverse
+        - isFitted() | Return the current fitting status of the instance
         - fit(text, log) | Fit the analyzer to the string data
             Default:
                 - log=False
@@ -31,16 +33,34 @@ class WOA():
 
     # Initialize the object
     def __init__(self, tokenPattern=r'\w+', reverse=False):
-        self.isFitted = False
+        # Backwards compatibility (Deprecated)
         self.tokenPattern = tokenPattern
         self.reverse = reverse
+        self.isFitted = False
+
+        # The new one, used internally
+        self._tokenPattern = tokenPattern
+        self._reverse = reverse
+        self._setFit(False)
 
     # Functions used
+    def getTokenPattern(self):
+        return self._tokenPattern
+
+    def isReversed(self):
+        return self._reverse
+
+    def isFit(self):
+        return self._isFitted
+
+    def _setFit(self, value):
+        self._isFitted = value
+
     def _lowercase(self, text):
         return text.lower()
 
     def _splitText(self, text):
-        tokenizedTextList = re.findall(pattern=self.tokenPattern, string=text)
+        tokenizedTextList = re.findall(pattern=self._tokenPattern, string=text)
         return tokenizedTextList
 
     def _getUniqueToken(self, tokenizedTextList):
@@ -62,7 +82,7 @@ class WOA():
         # Read the Text and automatically fill the value based on these rules
         # 0: if no word A didn't happen before word B or vice versa
         # +1: if word A did happen before word B or vice versa
-        if self.reverse:
+        if self._reverse:
             for text_index in range(len(tokenizedTextList)-1, 0, -1):
                 # Get the token_index
                 token_index_curr = self.token2Index[tokenizedTextList[text_index]]
@@ -76,12 +96,6 @@ class WOA():
                 adjMat[token_index_curr][token_index_p1] += 1
 
         return adjMat
-
-    def _isFit(self):
-        if self.isFitted is True:
-            return
-        else:
-            return False
 
     def _getValidTokenIndex(self, currTokenIndex):
         validTokenIndex = []  # Empty the index array for the next one
@@ -122,7 +136,7 @@ class WOA():
         self.token2Index = self._getToken2Index(uniqueToken=uniqueToken)
         self.adjacencyMatrix = self._getAdjacencyMatrix(
             uniqueToken=uniqueToken, tokenizedTextList=tokenizedTextList)
-        self.isFitted = True
+        self._setFit(True)
 
         if log is True:
             print("="*20, "Statistics", "="*20)
@@ -133,7 +147,7 @@ class WOA():
 
     def sample(self, startToken, maxToken, randomSeed=None, combine=" ", weighted=False):
         # Check whether the analyzer instance has been fitted or not
-        if self._isFit() is False:
+        if self.isFit() is False:
             return None
 
         # Random or not?
@@ -144,7 +158,7 @@ class WOA():
         generatedSample = ["" for _ in range(maxToken)]
 
         # Find the new token
-        if self.reverse:
+        if self._reverse:
             generatedSample[maxToken-1] = currToken
             stringIndex = maxToken - 2
             while stringIndex > -1:
