@@ -8,19 +8,24 @@ class WOA():
     Analyze a string of text while preserving the exact order of each word.
     WordOrderAnalyzer(tokenPattern, reverse)
 
-    Default:
+    Default parameters:
         - tokenPattern='\\w+'
         - reverse=False
 
-    ## Attributes:
-        - index2Token | dict containing the string of index for fast access token
-        - token2Index | dict containing the string of token for fast access index
-        - AdjacencyMatrix | 2D array for containing the relation matrix
+    ## Parameters:
+        - tokenPattern | regex pattern to split a string into multiple separate tokens
+        - reverse | order of reading the string (left to right or right to left)
+        - isFitted | indicator of a fitted WOA instance
+
+    ## Attributes (Deprecated, they are all intended to be replaced by adjacencyTable):
+        - index2Token | dict containing the string and index for fast access token
+        - token2Index | dict containing the string and token for fast access index
+        - adjacencyMatrix | 2D array for containing the relation matrix
 
     ## Methods:
-        - getTokenPattern() | Return the value of the instantiated token pattern
-        - isReversed() | Return the value of the instantiated reverse
-        - isFitted() | Return the current fitting status of the instance
+        - getTokenPattern() | Return a value of the instantiated token pattern
+        - isReversed() | Return a boolean value of the instantiated reverse
+        - isFitted() | Return a boolean fit status of the instance
         - fit(text, log) | Fit the analyzer to the string data
             Default:
                 - log=False
@@ -31,7 +36,7 @@ class WOA():
                 - weighted=False
     """
 
-    # Initialize the object
+    # Init method
     def __init__(self, tokenPattern=r'\w+', reverse=False):
         # Backwards compatibility (Deprecated)
         self.tokenPattern = tokenPattern
@@ -43,7 +48,7 @@ class WOA():
         self._reverse = reverse
         self._setFit(False)
 
-    # Functions used
+    # Encap methods
     def getTokenPattern(self):
         return self._tokenPattern
 
@@ -56,6 +61,7 @@ class WOA():
     def _setFit(self, value):
         self._isFitted = value
 
+    # Util methods
     def _lowercase(self, text):
         return text.lower()
 
@@ -127,6 +133,7 @@ class WOA():
 
         return currTokenIndex, newToken
 
+    # Public methods
     def fit(self, text, log=False):
         # Fit to the data
         lowerText = self._lowercase(text=text)
