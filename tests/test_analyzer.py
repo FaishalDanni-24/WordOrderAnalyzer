@@ -91,12 +91,10 @@ class TestAnalyzer(unittest.TestCase):
         print(f'Sample Generated: {sample_output}')
 
     def test_example_code(self):
-        from WordOrderAnalyzer import WOA
-
         example_text = "Is she great? She is great."
 
         woa = WOA(tokenPattern=r'\w+',
-                    reverse=False).fit(text=example_text, log=True)
+                  reverse=False).fit(text=example_text, log=True)
 
         print("="*50, "WOA Results", "="*50)
         print(f"Original Text: {example_text}")
