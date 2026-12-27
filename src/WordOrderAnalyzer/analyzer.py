@@ -1,25 +1,25 @@
 import random
-import re
+from WordOrderAnalyzer import base_analyzer
+from WordOrderAnalyzer import utils
 
 
-class WOA():
+class WOA(base_analyzer.BaseWOA):
     """
-    # WORD ORDER ANALYZER (WOA)
-    Analyze a string of text while preserving the exact order of each word.
-    WordOrderAnalyzer(tokenPattern, reverse)
+    # Word Order Analyzer (WOA)
+    Analyze a string of text while preserving the exact order of each word using adjacencyMatrix.
+    For large text data, you can use EfficientWOA.
+    WOA(tokenPattern, reverse)
 
     Default parameters:
         - tokenPattern='\\w+'
         - reverse=False
 
-    ## Parameters:
-        - tokenPattern | regex pattern to split a string into multiple separate tokens
-        - reverse | order of reading the string (left to right or right to left)
-        - isFitted | indicator of a fitted WOA instance
-
-    ## Attributes (Deprecated, they are all intended to be replaced by adjacencyTable):
-        - index2Token | dict containing the string and index for fast access token
-        - token2Index | dict containing the string and token for fast access index
+    ## Attributes:
+        - tokenPattern | Regex pattern to split a string into multiple separate tokens
+        - reverse | Order of reading the string (left to right or right to left)
+        - isFitted | Indicator of a fitted WOA instance
+        - index2Token | Dict containing the string and index for fast access token
+        - token2Index | Dict containing the string and token for fast access index
         - adjacencyMatrix | 2D array for containing the relation matrix
 
     ## Methods:
@@ -38,48 +38,9 @@ class WOA():
 
     # Init method
     def __init__(self, tokenPattern=r'\w+', reverse=False):
-        # Backwards compatibility (Deprecated)
-        self.tokenPattern = tokenPattern
-        self.reverse = reverse
-        self.isFitted = False
+        super().__init__(tokenPattern, reverse)
 
-        # The new one, used internally
-        self._tokenPattern = tokenPattern
-        self._reverse = reverse
-        self._setFit(False)
-
-    # Encap methods
-    def getTokenPattern(self):
-        return self._tokenPattern
-
-    def isReversed(self):
-        return self._reverse
-
-    def isFit(self):
-        return self._isFitted
-
-    def _setFit(self, value):
-        self._isFitted = value
-
-    # Util methods
-    def _lowercase(self, text):
-        return text.lower()
-
-    def _splitText(self, text):
-        tokenizedTextList = re.findall(pattern=self._tokenPattern, string=text)
-        return tokenizedTextList
-
-    def _getUniqueToken(self, tokenizedTextList):
-        uT = list(set(tokenizedTextList))
-        uT.sort(reverse=False)
-        return uT
-
-    def _getIndex2Token(self, uniqueToken):
-        return {str(token_index): token for token_index, token in enumerate(uniqueToken)}
-
-    def _getToken2Index(self, uniqueToken):
-        return {token: token_index for token_index, token in enumerate(uniqueToken)}
-
+    # Util methods (only for this class)
     def _getAdjacencyMatrix(self, uniqueToken, tokenizedTextList):
         # Create empty matrix
         token_size = len(uniqueToken)
@@ -90,13 +51,13 @@ class WOA():
         # +1: if word A did happen before word B or vice versa
         if self._reverse:
             for text_index in range(len(tokenizedTextList)-1, 0, -1):
-                # Get the token_index
+                # Get the token_index and add to the matrix
                 token_index_curr = self.token2Index[tokenizedTextList[text_index]]
                 token_index_m1 = self.token2Index[tokenizedTextList[text_index-1]]
                 adjMat[token_index_curr][token_index_m1] += 1
         else:
             for text_index in range(0, len(tokenizedTextList)-1, 1):
-                # Get the token_index
+                # Get the token_index and add to the matrix
                 token_index_curr = self.token2Index[tokenizedTextList[text_index]]
                 token_index_p1 = self.token2Index[tokenizedTextList[text_index+1]]
                 adjMat[token_index_curr][token_index_p1] += 1
@@ -123,28 +84,34 @@ class WOA():
         if weighted is True:
             tokenWeight = self._getTokenWeight(
                 currTokenIndex=currTokenIndex, validTokenIndex=validTokenIndex)
-            currTokenIndex = random.choices(
+            newTokenIndex = random.choices(
                 population=validTokenIndex, weights=tokenWeight, k=len(validTokenIndex))
-            currTokenIndex = currTokenIndex[0]
-            newToken = self.index2Token[str(currTokenIndex)]
+            newTokenIndex = newTokenIndex[0]
+            newToken = self.index2Token[str(newTokenIndex)]
         else:
-            currTokenIndex = random.choice(seq=validTokenIndex)
-            newToken = self.index2Token[str(currTokenIndex)]
+            newTokenIndex = random.choice(seq=validTokenIndex)
+            newToken = self.index2Token[str(newTokenIndex)]
 
-        return currTokenIndex, newToken
+        return newTokenIndex, newToken
 
-    # Public methods
+    # Public methods (Method Overriding)
     def fit(self, text, log=False):
-        # Fit to the data
-        lowerText = self._lowercase(text=text)
-        tokenizedTextList = self._splitText(text=lowerText)
-        uniqueToken = self._getUniqueToken(tokenizedTextList=tokenizedTextList)
-        self.index2Token = self._getIndex2Token(uniqueToken=uniqueToken)
-        self.token2Index = self._getToken2Index(uniqueToken=uniqueToken)
+        # Process the text data
+        lowerText = utils.lowercase(text=text)
+        tokenizedTextList = utils.splitToken(
+            tokenPattern=self.tokenPattern, text=lowerText)
+        uniqueToken = utils.getUniqueToken(tokenizedTextList=tokenizedTextList)
+
+        # Create index2Token, token2Index, and adjacencyMatrix
+        self.index2Token = utils.getIndex2Token(uniqueToken=uniqueToken)
+        self.token2Index = utils.getToken2Index(uniqueToken=uniqueToken)
         self.adjacencyMatrix = self._getAdjacencyMatrix(
             uniqueToken=uniqueToken, tokenizedTextList=tokenizedTextList)
+
+        # Set isFitted to true
         self._setFit(True)
 
+        # Display the fitting results
         if log is True:
             print("="*20, "Statistics", "="*20)
             print(f"Total token trained on: {len(tokenizedTextList)}")
@@ -159,8 +126,9 @@ class WOA():
 
         # Random or not?
         random.seed(a=randomSeed)
+
         # Create the first token
-        currToken = startToken.lower()
+        currToken = utils.lowercase(startToken)
         currTokenIndex = self.token2Index[currToken]
         generatedSample = ["" for _ in range(maxToken)]
 
@@ -174,13 +142,14 @@ class WOA():
 
                 # Write the new token
                 if len(validTokenIndex) > 0:
-                    currTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
-                                                                    validTokenIndex=validTokenIndex, weighted=weighted)
+                    newTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
+                                                                   validTokenIndex=validTokenIndex, weighted=weighted)
                     # Add new one
                     generatedSample[stringIndex] = newToken
 
                     # Update the index to the generated string and current sampled token
                     stringIndex -= 1
+                    currTokenIndex = newTokenIndex
                     currToken = newToken
                 else:
                     break
@@ -193,13 +162,14 @@ class WOA():
 
                 # Write the new token
                 if len(validTokenIndex) > 0:
-                    currTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
-                                                                    validTokenIndex=validTokenIndex, weighted=weighted)
+                    newTokenIndex, newToken = self._selectNewToken(currTokenIndex=currTokenIndex,
+                                                                   validTokenIndex=validTokenIndex, weighted=weighted)
                     # Add new one
                     generatedSample[stringIndex] = newToken
 
                     # Update the index to the generated string and current sampled token
                     stringIndex += 1
+                    currTokenIndex = newTokenIndex
                     currToken = newToken
                 else:
                     break

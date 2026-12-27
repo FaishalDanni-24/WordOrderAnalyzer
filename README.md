@@ -2,7 +2,7 @@
 
 ## Description
 
-**WordOrderAnalyzer** (Shortened to **WOA**) is a package containing a python script that allows user to analyze the word order in any text.
+**WordOrderAnalyzer** (Shortened to **WOA**) is a python package that allows user to analyze the word order in a text. There are two classes available: `WOA` & `EfficientWOA`.
 
 This package is developed using only the built-in python library. So there are no external dependencies to get this program working.
 
@@ -73,7 +73,11 @@ Yes, you absolutely can. Although due to the small scale of the project, it will
     print(f"Adjacency Matrix: {woa.adjacencyMatrix}")
     print(
         f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, combine=" ", weighted=False)}')
+    ```
 
+4. Alternatively, you can also try the example code below:
+    ```
+    
     ```
 
 ## Developer Details

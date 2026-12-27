@@ -66,7 +66,7 @@ class TestAnalyzer(unittest.TestCase):
 
         # Print fit results for manual evaluation
         print("="*20, "WOA Test Fit (Reversed)", "="*20)
-        print(f"Original Text: {text_to_test}")
+        print(f"Original Text: {reversed_text_to_test}")
         print(f"Index to Token: {analyzer.index2Token}")
         print(f"Token to Index: {analyzer.token2Index}")
         print(f"Adjacency Matrix: {analyzer.adjacencyMatrix}")
@@ -91,6 +91,8 @@ class TestAnalyzer(unittest.TestCase):
         print(f'Sample Generated: {sample_output}')
 
     def test_example_code(self):
+        from WordOrderAnalyzer import WOA
+
         example_text = "Is she great? She is great."
 
         woa = WOA(tokenPattern=r'\w+',
