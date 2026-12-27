@@ -2,7 +2,10 @@
 
 ## Description
 
-**WordOrderAnalyzer** (Shortened to **WOA**) is a python package that allows user to analyze the word order in a text. There are two classes available: `WOA` & `EfficientWOA`.
+**WordOrderAnalyzer** is a package containing a python script that allows user to analyze the word order in any text.
+
+- `WOA` is a naive implementation of the program, it uses adjacency matrix to store the information. Because of the fitted matrix are often sparse. It will use a huge amount of RAM. **Avoid using this class if you're trying to fit to a large text data**
+- `EfficientWOA` is an optimized implementation of `WOA`, it uses a nested python dictionaries. **Use this class if you're trying to fit a large text data**
 
 This package is developed using only the built-in python library. So there are no external dependencies to get this program working.
 
@@ -10,9 +13,9 @@ This package is developed using only the built-in python library. So there are n
 
 ### How it works?
 
-When instantiated, **WOA** will first set the `tokenPattern` and `reverse` parameter based on the argument you've passed (it's has a default).
+When instantiated, either classes of **WordOrderAnalyzer** will first set the `tokenPattern` and `reverse` parameter based on the argument you've passed (it's has a default).
 
-After feeding a text data **(specifically a `str` data type)** through the `fit()` method. It will then create two temporary data collections (`tokenizedTextList`, `uniqueToken`) and three instance attribute data collections (`index2Token`, `token2Index`, `adjacencyMatrix`).
+In the case of using the `WOA` class, after feeding a text data **(specifically a `str` data type)** through the `fit()` method. It will then create two temporary data collections (`tokenizedTextList`, `uniqueToken`) and three instance attribute data collections (`index2Token`, `token2Index`, `adjacencyMatrix`).
 
 `tokenizedTextList` is a list containing all of the splitted token. It is used only once during the creation of `adjacencyMatrix`. `uniqueToken` is a sorted list of all the unique token found from the string. It is also used only once when creating the `index2Token` and `token2Index`. Both `index2Token` and `token2Index` contain the  key value pairs of each other and it is used internally for encoding and decoding.
 
@@ -29,15 +32,21 @@ The method `sample()` works by using the `startToken` you've passed to find the 
 
 ### Does it only work on English Words?
 
-Nope, although it is outside of the intended scope. You can adjust both the `tokenPattern` and `reverse` argument when instantiating a **WOA** to fit whatever language you intend to analyze. Feel free to test them out!
+Nope, although it is outside of the intended scope. You can adjust both the `tokenPattern` and `reverse` argument when instantiating a **WordOrderAnalyzer** to fit whatever language you intend to analyze. Feel free to test them out!
 
 As an example, for a char level with a reverse order analysis. You can set the argument `tokenPattern=r'\w'` and `reverse=True` when instantiating it.
 
 ### How long does it ran?
 
-I can't determine the exact value. But from my testing of various texts, i've found that when the total token found on the string is less than or around 20000 with the amount of `uniqueToken` also less than or around 2000, then it will take a less than 1 second for both fit and sample to be finished.
+I can't determine the exact value. But from my testing of various texts, using the default configuration set.
 
-*Note: In some cases, the total time for sampling can take longer than fitting, especially when the `maxToken` is almost or larger than the size of `uniqueToken`.*
+*Note: with the exception of `maxToken` and `weighted`, they both are set manually to 1000 and True*
+
+When using the **naive implementation**, i've found that when the total token found on the string is less than or around 20000 with the amount of `uniqueToken` also less than or around 2000, then it will take a less than **1 second** for both fit and sample to be finished. 
+
+For the **efficient implementation** with the total token and amount of `uniqueToken` is approximately 2000000 (2 millions) and 100000 (one hundred thousand) token took less than **4 seconds** for both fit and sample.
+
+*Note: In certain cases, the total time for sampling can take longer than fitting, especially when the `maxToken` is almost or larger than the size of `uniqueToken`.*
 
 **TL;DR:** In general, both method `fit()` and `sample()` are really fast.
 
@@ -73,11 +82,24 @@ Yes, you absolutely can. Although due to the small scale of the project, it will
     print(f"Adjacency Matrix: {woa.adjacencyMatrix}")
     print(
         f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, combine=" ", weighted=False)}')
-    ```
 
-4. Alternatively, you can also try the example code below:
+4. Alternatively, you can also try example code for an efficient implementation below:
     ```
-    
+    from WordOrderAnalyzer import EfficientWOA
+
+    example_text = "Is she great? She is great."
+
+    woa = EfficientWOA(tokenPattern=r'\w+',
+                        reverse=False).fit(text=example_text, log=True)
+
+    print("="*50, "WOA Results", "="*50)
+    print(f"Original Text: {example_text}")
+    print(f"Token Pattern: {woa.getTokenPattern()}")
+    print(f"Token Pattern: {woa.isReversed()}")
+    print(f"Token Pattern: {woa.isFit()}")
+    print(f"Index to Token: {woa.adjacencyTable}")
+    print(
+        f'Sample Generated: {woa.sample(startToken="is", maxToken=3, randomSeed=100, combine=" ", weighted=False)}')
     ```
 
 ## Developer Details
