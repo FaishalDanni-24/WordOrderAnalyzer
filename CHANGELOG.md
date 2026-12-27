@@ -7,7 +7,7 @@
 - Added empty files for later development
 
 
-## 17/12/2026 (1.0.0)
+## 17/12/2026
 
 - Unused files is removed (`__main__.py`, `test_analyzer_fit.py`, `test_analyzer_sample.py`)
 - Package names is shortened to WordOrderAnalyzer
@@ -51,7 +51,7 @@
 - Lint of all the python scripts
 
 
-## 27/12/2026 (2.0.0)
+## 27/12/2026 (2.0.0 & 2.0.1)
 
 **CAUTION:** Contain breaking changes, please update your code accordingly.
 
@@ -61,4 +61,5 @@
 - Remove deprecation details (Reasons: The original `WOA` is not replaced by `EfficientWOA`)
 - Updated internal variable names to avoid confusion
 - Created a module to store reusable public function
+- Updated and cleaned markdown files
 
